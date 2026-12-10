@@ -203,13 +203,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--primary); outli
 .demo-pill { color: var(--silver); font-size: 8px; letter-spacing: 1.2px; border-right: 1px solid color-mix(in oklch,var(--silver) 30%,transparent); padding-right: 23px; }
 .site-header { position: sticky; top: 0; z-index: 50; background: var(--background); border-bottom: 1px solid var(--border); }
 .header-inner { height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--foreground); flex-shrink: 0; }
-.brand-round { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 49px; height: 49px; border: 2px solid var(--foreground); border-radius: 50%; position: relative; }
-.brand-round::after { content: ''; position: absolute; inset: 3px; border: 1px solid var(--silver); border-radius: 50%; }
-.brand-round svg { color: var(--primary); }
-.brand-round span { font: 600 7px var(--font-display); letter-spacing: .7px; padding-top: 2px; }
-.brand-text { font: 700 21px/.94 var(--font-display); letter-spacing: .5px; }
-.brand-text > span { display: block; font-size: 13px; letter-spacing: 5.8px; margin-top: 6px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--foreground); flex-shrink: 0; text-decoration: none; }
+.brand-mark { display: block; width: 58px; height: 58px; flex: 0 0 58px; object-fit: contain; filter: drop-shadow(0 2px 7px color-mix(in oklch,var(--ink) 20%,transparent)); }
+.brand-text { display: block; font: 800 22px/.92 var(--font-display); letter-spacing: .8px; white-space: nowrap; }
+.brand-text > span { display: block; font-size: 13px; letter-spacing: 6px; margin-top: 6px; }
 .brand-text b { color: var(--primary); }
 .desktop-nav { display: flex; gap: 28px; height: 100%; align-items: center; }
 .desktop-nav a { font-size: 11px; font-weight: 600; height: 100%; display: flex; align-items: center; position: relative; transition: color .2s; }
