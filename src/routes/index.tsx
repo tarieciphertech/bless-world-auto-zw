@@ -35,7 +35,7 @@ function Brand({ footer = false }: { footer?: boolean }) {
   </a>;
 }
 
-function Index() {
+export function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
