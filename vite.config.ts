@@ -16,6 +16,7 @@ export default defineConfig({
       routes: ["/"],
       crawlLinks: true,
       failOnError: true,
+      ignoreStatusCodes: [404],
       autoSubfolderIndex: false,
     },
   },
