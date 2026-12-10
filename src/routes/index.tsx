@@ -39,6 +39,7 @@ export function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [activeVehicle, setActiveVehicle] = useState<string | null>(null);
   const [formStatus, setFormStatus] = useState("");
   const [formError, setFormError] = useState("");
   useEffect(() => {
@@ -47,7 +48,16 @@ export function Index() {
       entries.forEach(entry => { if (entry.isIntersecting) setActiveSection(entry.target.id); });
     }, { rootMargin: "-20% 0px -55% 0px" });
     navigation.forEach(item => { const element = document.getElementById(item.id); if (element) observer.observe(element); });
-    return () => observer.disconnect();
+    const vehicleObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          vehicleObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.16, rootMargin: "0px 0px -6% 0px" });
+    document.querySelectorAll(".vehicle-card").forEach(card => vehicleObserver.observe(card));
+    return () => { observer.disconnect(); vehicleObserver.disconnect(); };
   }, []);
 
   function previewEnquiry(event: FormEvent<HTMLFormElement>) {
@@ -80,7 +90,7 @@ export function Index() {
       <div className="intro-strip"><div className="page-width intro-strip-inner"><span>Different journeys.<br /><strong>One place to start.</strong></span><a href="#services"><CarFront/><span>Looking to <b>buy?</b></span><ArrowUpRight size={18}/></a><a href="#sell-trade"><Tag/><span>Ready to <b>sell?</b></span><ArrowUpRight size={18}/></a><a href="#sell-trade"><Repeat2/><span>Time to <b>trade?</b></span><ArrowUpRight size={18}/></a></div></div>
       <section className="section vehicles-section page-width" id="vehicles"><div className="section-heading"><div><div className="eyebrow dark-eyebrow"><span/> THE NEXT DRIVE COLLECTION</div><h2>A taste of what's possible.</h2></div><a className="text-link" href={whatsapp} target="_blank" rel="noopener noreferrer">Ask about current vehicles <ArrowUpRight size={17}/></a></div><p className="section-intro">From everyday drives to something a little more adventurous. What will your next chapter look like?</p>
         <div className="sample-notice"><span className="small-demo-label">DEMO COLLECTION</span><span>These are sample vehicles, not actual inventory. Images are illustrative; availability and prices are not confirmed.</span></div>
-        <div className="vehicle-grid">{vehicles.map(vehicle => <article className="vehicle-card" key={vehicle.type}><div className="vehicle-image-wrap"><img src={vehicle.image} alt={`Illustrative ${vehicle.type.toLowerCase()} — demo vehicle, not actual stock`} width={1536} height={1024} loading="lazy"/><span className="vehicle-badge">SAMPLE VEHICLE</span><span className="vehicle-type">{vehicle.type}</span></div><div className="vehicle-details"><span className="card-kicker">EXPLORE THE POSSIBILITIES</span><h3>{vehicle.name}</h3><p>{vehicle.description}</p><div className="vehicle-card-bottom"><span>Demo listing · Not for sale</span><a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`Ask about ${vehicle.type.toLowerCase()} options`}><ArrowUpRight size={21}/></a></div></div></article>)}</div>
+        <div className="vehicle-grid">{vehicles.map(vehicle => <article className={`vehicle-card${activeVehicle === vehicle.type ? " is-active" : ""}`} key={vehicle.type}><div className="vehicle-image-wrap"><img src={vehicle.image} alt={`Illustrative ${vehicle.type.toLowerCase()} — demo vehicle, not actual stock`} width={1536} height={1024} loading="lazy"/><span className="vehicle-badge">SAMPLE VEHICLE</span><span className="vehicle-type">{vehicle.type}</span><button className="vehicle-touch-trigger" type="button" aria-expanded={activeVehicle === vehicle.type} aria-label={`${activeVehicle === vehicle.type ? "Collapse" : "Explore"} ${vehicle.type} presentation`} onClick={() => setActiveVehicle(activeVehicle === vehicle.type ? null : vehicle.type)}><span>{activeVehicle === vehicle.type ? "Close details" : "Tap to explore"}</span><ArrowUpRight size={15}/></button></div><div className="vehicle-details"><span className="card-kicker">EXPLORE THE POSSIBILITIES</span><h3>{vehicle.name}</h3><p>{vehicle.description}</p><div className="vehicle-card-bottom"><span>Demo listing · Not for sale</span><a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`Ask about ${vehicle.type.toLowerCase()} options`}><ArrowUpRight size={21}/></a></div></div></article>)}</div>
         <div className="collection-footer"><span>Have a particular vehicle in mind?</span><a href={whatsapp} target="_blank" rel="noopener noreferrer">Let's start a conversation <ArrowRight size={16}/></a></div>
       </section>
       <section className="services-section" id="services"><div className="page-width section"><div className="section-heading"><div><div className="eyebrow"><span/> MORE THAN THE NEXT CAR</div><h2>Whatever your next move.</h2></div><p>Buying, selling or starting fresh.<br/>Let's explore your options together.</p></div><div className="service-grid">{[
