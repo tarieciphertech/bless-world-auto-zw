@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return <a className={`brand ${footer ? "brand-footer" : ""}`} href="#home" aria-label="Bless World Auto ZW home">
-    <span className="brand-round" aria-hidden="true"><CarFront size={22} strokeWidth={1.5} /><span>BW AUTO</span></span>
+    <img className="brand-mark" src="/bless-world-auto-zw/logo.svg" alt="" width="58" height="58" />
     <span className="brand-text">BLESS WORLD<span>AUTO <b>ZW</b></span></span>
   </a>;
 }
