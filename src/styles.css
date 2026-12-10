@@ -512,3 +512,11 @@ h2 { font: 600 45px/1.1 var(--font-display); letter-spacing: -.4px; margin: 13px
   .gallery-count { top: 10px; right: 10px; }
   .gallery-dots { margin-top: 16px; }
 }
+
+/* Automatic model-matched vehicle image slideshow */
+.vehicle-image-wrap img { transition: opacity .65s ease, transform .7s ease; }
+.vehicle-image-wrap img[loading="lazy"] { background: var(--secondary); }
+.gallery-count::after { content: " · AUTO"; color: var(--primary); }
+@media (prefers-reduced-motion: reduce) {
+  .vehicle-image-wrap img { transition: none !important; }
+}
