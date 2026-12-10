@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Download vehicle photos, optimize them as WebP, and write source credits.
+"""Download verified direct vehicle-photo assets, optimize them as WebP, and write credits.
 
 Run from the repository root:
   python3 -m pip install requests Pillow
   python3 scripts/download_vehicle_images.py
 """
-from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
 import sys
@@ -16,46 +15,30 @@ from PIL import Image, UnidentifiedImageError
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public" / "images" / "vehicles"
 
-# Individual photo pages only. Collection/search pages are deliberately excluded.
+# Direct image-CDN URLs avoid scraping photo pages, which block GitHub Actions.
+# Each source page remains recorded for license and photographer credit.
 SOURCES = [
-    ("toyota-corolla", "Toyota Corolla", "https://unsplash.com/photos/a-white-car-parked-in-a-parking-lot-x06lguTO7Hg", "Unsplash License", "Unsplash photo page"),
-    ("mercedes-c-class", "Mercedes-Benz C-Class", "https://unsplash.com/photos/white-mercedes-benz-c-class-parked-near-trees-during-daytime-aqYhtONnj-8", "Unsplash License", "Unsplash photo page"),
-    ("toyota-hilux-chobe", "Toyota Hilux", "https://unsplash.com/photos/white-pickup-truck-parked-in-a-dry-dusty-landscape-KRoyhQCQXHc", "Unsplash License", "Unsplash photo page; Chobe National Park"),
-    ("toyota-hilux-savanna", "Toyota Hilux", "https://unsplash.com/photos/white-pickup-truck-driving-through-dry-grassy-savanna-JwoibPDe7NA", "Unsplash License", "Unsplash photo page; Botswana"),
-    ("toyota-hilux-pexels", "Toyota Hilux", "https://www.pexels.com/photo/black-toyota-hilux-pickup-truck-in-the-parking-lot-18240251/", "Pexels License", "Pexels photo page"),
-    ("ford-ranger", "Ford Ranger", "https://www.pexels.com/photo/a-pickup-truck-parked-by-the-roadside-10842901/", "Pexels License", "Pexels photo page; South Africa"),
-    ("range-rover-sport-dusk", "Range Rover Sport", "https://www.pexels.com/photo/range-rover-sport-at-dusk-17571484/", "Pexels License", "Pexels photo page"),
-    ("range-rover-sport-road", "Range Rover Sport", "https://www.pexels.com/photo/black-range-rover-sport-on-road-in-winter-16510641/", "Pexels License", "Pexels photo page"),
+    ("toyota-corolla", "Toyota Corolla", "https://images.unsplash.com/photo-1642130204821-74126d1cb88e?auto=format&fit=crop&fm=jpg&q=85&w=1800", "https://unsplash.com/photos/a-white-car-parked-in-a-parking-lot-x06lguTO7Hg", "Unsplash License", "2018 Toyota Corolla XSE; photographer Clementine"),
+    ("mercedes-c-class", "Mercedes-Benz C-Class", "https://images.unsplash.com/photo-1622594247243-749afe4cf9b9?auto=format&fit=crop&fm=jpg&q=85&w=1800", "https://unsplash.com/photos/white-mercedes-benz-c-class-parked-near-trees-during-daytime-aqYhtONnj-8", "Unsplash License", "Mercedes-Benz C-Class; photographer Rei Yamazaki"),
+    ("toyota-hilux-chobe", "Toyota Hilux", "https://images.unsplash.com/photo-1759213281196-6c5e463b3021?auto=format&fit=crop&fm=jpg&q=85&w=1800", "https://unsplash.com/photos/white-pickup-truck-parked-in-a-dry-dusty-landscape-KRoyhQCQXHc", "Unsplash License", "Toyota Hilux, Chobe National Park, Botswana; photographer Ed Wingate"),
+    ("toyota-hilux-savanna", "Toyota Hilux", "https://images.unsplash.com/photo-1759131384820-c710de76997c?auto=format&fit=crop&fm=jpg&q=85&w=1800", "https://unsplash.com/photos/white-pickup-truck-driving-through-dry-grassy-savanna-JwoibPDe7NA", "Unsplash License", "Toyota Hilux on Makgadikgadi salt pans, Botswana; photographer Ed Wingate"),
+    ("toyota-hilux-pexels", "Toyota Hilux", "https://images.pexels.com/photos/18240251/pexels-photo-18240251.jpeg?cs=srgb&fm=jpg", "https://www.pexels.com/photo/black-toyota-hilux-pickup-truck-in-the-parking-lot-18240251/", "Pexels License", "Black Toyota Hilux; photographer Mohsin Mirza"),
+    ("ford-ranger", "Ford Ranger", "https://images.pexels.com/photos/10842901/pexels-photo-10842901.jpeg?cs=srgb&fm=jpg", "https://www.pexels.com/photo/a-pickup-truck-parked-by-the-roadside-10842901/", "Pexels License", "Blue Ford Ranger in Dorset, KwaZulu-Natal, South Africa; photographer Timothy Works"),
+    ("range-rover-sport-dusk", "Range Rover Sport", "https://images.pexels.com/photos/17571484/pexels-photo-17571484.jpeg?cs=srgb&fm=jpg", "https://www.pexels.com/photo/range-rover-sport-at-dusk-17571484/", "Pexels License", "Range Rover Sport at dusk; photographer Geancarlo Peruzzolo"),
+    ("range-rover-sport-road", "Range Rover Sport", "https://images.pexels.com/photos/16510641/pexels-photo-16510641.jpeg?cs=srgb&fm=jpg", "https://www.pexels.com/photo/black-range-rover-sport-on-road-in-winter-16510641/", "Pexels License", "Black Range Rover Sport; photographer Luke Miller"),
 ]
-
-
-class MetaParser(HTMLParser):
-    """Find an Open Graph or Twitter image URL in a photo page."""
-
-    def __init__(self):
-        super().__init__()
-        self.image_url = None
-
-    def handle_starttag(self, tag, attrs):
-        if tag.lower() != "meta":
-            return
-        attrs = {key.lower(): value for key, value in attrs if key}
-        if attrs.get("property", "").lower() == "og:image" or attrs.get("name", "").lower() == "twitter:image":
-            self.image_url = attrs.get("content")
-            if self.image_url:
-                return
 
 
 def write_credits(rows):
     credits = [
         "# Vehicle image credits and licenses",
         "",
-        "Images are sourced from the individual Unsplash/Pexels photo pages below and stored locally as optimized WebP.",
-        "Check each source page for the photographer's attribution details and review current license terms before publication.",
+        "Images are downloaded from direct image-CDN URLs and stored locally as optimized WebP.",
+        "Original photo pages are linked below for photographer details and license records.",
         "Unsplash License: https://unsplash.com/license",
         "Pexels License: https://www.pexels.com/license/",
         "",
-        "| Local file | Vehicle | Original photo page | License | Notes/status |",
+        "| Local file | Vehicle | Original photo page | License | Photographer / notes |",
         "|---|---|---|---|---|",
         *rows,
     ]
@@ -66,30 +49,24 @@ def write_credits(rows):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     session = requests.Session()
-    session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; BlessWorldVehicleAssetFetcher/1.0)"})
+    session.headers.update({"User-Agent": "BlessWorldVehicleAssetFetcher/2.0"})
     credits_rows = []
     successes = 0
 
-    for slug, vehicle, page_url, license_name, note in SOURCES:
+    for slug, vehicle, image_url, page_url, license_name, note in SOURCES:
         target = OUT / f"{slug}.webp"
         temporary = OUT / f".{slug}.webp.tmp"
         try:
-            page = session.get(page_url, timeout=40)
-            page.raise_for_status()
-            parser = MetaParser()
-            parser.feed(page.text)
-            image_url = parser.image_url
-            if not image_url or not image_url.startswith("https://"):
-                raise RuntimeError("could not find a valid HTTPS og:image/twitter:image URL")
-
             response = session.get(image_url, timeout=60)
             response.raise_for_status()
+            content_type = response.headers.get("Content-Type", "").lower()
+            if "image/" not in content_type:
+                raise RuntimeError(f"direct asset returned non-image content type: {content_type or 'missing'}")
             with Image.open(BytesIO(response.content)) as source_image:
                 source_image.load()
                 image = source_image.convert("RGB")
             image.thumbnail((1800, 1200), Image.Resampling.LANCZOS)
             image.save(temporary, format="WEBP", quality=82, method=6)
-            # Reopen the encoded file before publishing it at the final path.
             with Image.open(temporary) as check:
                 check.verify()
                 if check.format != "WEBP" or check.width > 1800 or check.height > 1200:
