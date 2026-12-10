@@ -431,8 +431,13 @@ h2 { font: 600 45px/1.1 var(--font-display); letter-spacing: -.4px; margin: 13px
   .eyebrow { font-size: 8px; letter-spacing: 1.6px; }
   .section-intro { font-size: 12px; margin-top: 13px; }
   .sample-notice { align-items: flex-start; flex-direction: column; gap: 8px; font-size: 10px; }
-  .vehicle-grid, .service-grid, .why-grid { grid-template-columns: 1fr; gap: 20px; }
-  .vehicle-image-wrap { aspect-ratio: 1.6; }
+  .service-grid, .why-grid { grid-template-columns: 1fr; gap: 20px; }
+  .vehicle-stack { gap: 12vh; padding-bottom: 8vh; }
+  .vehicle-card, .vehicle-card:nth-child(1), .vehicle-card:nth-child(2), .vehicle-card:nth-child(3) { top: 84px; grid-template-columns: 1fr; min-height: 0; }
+  .vehicle-image-wrap { min-height: 0; aspect-ratio: 1.45; }
+  .vehicle-details { padding: 24px 22px 0; min-height: 220px; }
+  .vehicle-details h3 { font-size: 25px; }
+  .vehicle-card-bottom { margin-top: 18px; }
   .vehicle-card { opacity: 0; transform: translateY(20px) scale(.985); }
   .vehicle-card.is-visible { transform: translateY(0) scale(1); }
   .vehicle-card.is-active { transform: translateY(-2px) scale(1.008); }
