@@ -58,7 +58,19 @@ function VehicleGalleryImage({ src, alt, priority = false }: VehicleGalleryImage
   }, [src, displayedSrc]);
 
   function handleIncomingLoad(event: SyntheticEvent<HTMLImageElement>) {
-    if (event.currentTarget.getAttribute("src") === incomingSrc) setIncomingReady(true);
+    if (event.currentTarget.getAttribute("src") !== incomingSrc || !incomingSrc) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplayedSrc(incomingSrc);
+      setIncomingSrc(null);
+      setIncomingReady(false);
+      return;
+    }
+    setIncomingReady(true);
+  }
+
+  function handleIncomingError() {
+    setIncomingSrc(null);
+    setIncomingReady(false);
   }
 
   function finishCrossfade(event: TransitionEvent<HTMLImageElement>) {
@@ -70,7 +82,7 @@ function VehicleGalleryImage({ src, alt, priority = false }: VehicleGalleryImage
 
   return <>
     <img className={`gallery-photo gallery-photo-base${incomingSrc ? " is-fading-out" : ""}`} src={displayedSrc} alt={alt} width={1536} height={1024} loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "low"} />
-    {incomingSrc && <img className={`gallery-photo gallery-photo-incoming${incomingReady ? " is-visible" : ""}`} src={incomingSrc} alt={alt} width={1536} height={1024} loading="eager" decoding="async" onLoad={handleIncomingLoad} onTransitionEnd={finishCrossfade} />}
+    {incomingSrc && <img className={`gallery-photo gallery-photo-incoming${incomingReady ? " is-visible" : ""}`} src={incomingSrc} alt={alt} width={1536} height={1024} loading="eager" decoding="async" onLoad={handleIncomingLoad} onError={handleIncomingError} onTransitionEnd={finishCrossfade} />}
   </>;
 }
 
