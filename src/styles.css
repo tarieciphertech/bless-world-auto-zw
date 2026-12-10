@@ -256,12 +256,15 @@ h2 { font: 600 45px/1.1 var(--font-display); letter-spacing: -.4px; margin: 13px
 .section-intro { font-size: 12px; color: var(--muted-foreground); margin: 14px 0 25px; line-height: 1.7; }
 .sample-notice { display: flex; align-items: center; gap: 14px; background: var(--secondary); border: 1px solid var(--border); border-radius: 3px; padding: 13px 16px; font-size: 10px; color: var(--muted-foreground); margin-bottom: 24px; line-height: 1.6; }
 .small-demo-label { color: var(--primary); font-size: 8px; letter-spacing: 1px; font-weight: 700; white-space: nowrap; background: var(--accent); padding: 5px 7px; border-radius: 2px; }
-.vehicle-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 23px; }
-.vehicle-card { background: var(--card); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; opacity: 0; transform: translateY(24px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.75,.25,1), border-color .35s, box-shadow .35s; }
-.vehicle-card.is-visible { opacity: 1; transform: translateY(0); }
-.vehicle-card:hover, .vehicle-card.is-active { border-color: color-mix(in oklch,var(--primary) 58%,var(--border)); box-shadow: 0 14px 38px color-mix(in oklch,var(--primary) 13%,transparent), var(--shadow-card); }
-@media (hover: hover) and (pointer: fine) { .vehicle-card:hover { transform: translateY(-6px); } }
-.vehicle-image-wrap { position: relative; background: var(--secondary); aspect-ratio: 1.62; overflow: hidden; }
+.vehicle-stack { display: grid; grid-template-columns: minmax(0,1fr); gap: 18vh; padding: 0 0 12vh; }
+.vehicle-card { position: sticky; top: 104px; display: grid; grid-template-columns: minmax(0,1.08fr) minmax(280px,.92fr); align-items: stretch; min-height: 390px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; opacity: 0; transform: translateY(34px) scale(.985); transform-origin: center top; transition: opacity .65s ease, transform .65s cubic-bezier(.2,.75,.25,1), border-color .35s, box-shadow .35s; }
+.vehicle-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+.vehicle-card:hover, .vehicle-card.is-active { border-color: color-mix(in oklch,var(--primary) 58%,var(--border)); box-shadow: 0 18px 48px color-mix(in oklch,var(--primary) 16%,transparent), var(--shadow-card); }
+.vehicle-card:nth-child(1) { top: 104px; }
+.vehicle-card:nth-child(2) { top: 118px; }
+.vehicle-card:nth-child(3) { top: 132px; }
+@media (hover: hover) and (pointer: fine) { .vehicle-card:hover { transform: translateY(-5px) scale(1.005); } }
+.vehicle-image-wrap { position: relative; background: var(--secondary); min-height: 390px; aspect-ratio: 1.35; overflow: hidden; }
 .vehicle-image-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
 .vehicle-card:hover img, .vehicle-card.is-active img { transform: scale(1.075); }
 .vehicle-image-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(135deg, color-mix(in oklch,var(--primary) 22%,transparent), transparent 48%, color-mix(in oklch,var(--ink) 22%,transparent)); transition: opacity .4s ease; }
@@ -270,11 +273,11 @@ h2 { font: 600 45px/1.1 var(--font-display); letter-spacing: -.4px; margin: 13px
 .vehicle-touch-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .vehicle-badge { position: absolute; top: 14px; left: 14px; font-size: 7px; font-weight: 650; letter-spacing: .8px; background: var(--ink); color: var(--on-dark); padding: 6px 8px; border-radius: 2px; }
 .vehicle-type { position: absolute; bottom: 12px; left: 14px; background: var(--background); color: var(--foreground); padding: 5px 9px; border-radius: 2px; font-size: 9px; font-weight: 600; }
-.vehicle-details { padding: 22px 21px 0; }
+.vehicle-details { display: flex; flex-direction: column; justify-content: center; padding: clamp(28px,5vw,64px); }
 .card-kicker { font-size: 7px; letter-spacing: 1.2px; color: var(--muted-foreground); }
 .vehicle-details h3 { font: 600 24px var(--font-display); margin: 6px 0 9px; }
 .vehicle-details > p { color: var(--muted-foreground); font-size: 10px; line-height: 1.7; }
-.vehicle-card-bottom { margin-top: 19px; padding-block: 13px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 9px; color: var(--muted-foreground); }
+.vehicle-card-bottom { margin-top: auto; padding-top: 22px; padding-block: 13px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 9px; color: var(--muted-foreground); }
 .vehicle-card-bottom a { display: grid; place-items: center; width: 30px; height: 30px; background: var(--secondary); color: var(--foreground); border-radius: 50%; }
 .vehicle-card-bottom a:hover { color: var(--primary); }
 .collection-footer { display: flex; justify-content: center; gap: 8px; margin-top: 28px; font-size: 10px; color: var(--muted-foreground); }
