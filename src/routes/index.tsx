@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type SyntheticEvent, type TransitionEvent } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, CarFront, Check, ChevronLeft, ChevronRight, CircleCheck, Handshake, MapPin, Menu, MessageCircle, Phone, Repeat2, ShieldCheck, Tag, X, Mail } from "lucide-react";
 import hero from "../assets/drive-hero.asset.json";
 import suv from "../assets/sample-suv.asset.json";
@@ -57,11 +57,11 @@ function VehicleGalleryImage({ src, alt, priority = false }: VehicleGalleryImage
     setIncomingSrc(src);
   }, [src, displayedSrc]);
 
-  function handleIncomingLoad(event: React.SyntheticEvent<HTMLImageElement>) {
+  function handleIncomingLoad(event: SyntheticEvent<HTMLImageElement>) {
     if (event.currentTarget.getAttribute("src") === incomingSrc) setIncomingReady(true);
   }
 
-  function finishCrossfade(event: React.TransitionEvent<HTMLImageElement>) {
+  function finishCrossfade(event: TransitionEvent<HTMLImageElement>) {
     if (event.propertyName !== "opacity" || !incomingReady || !incomingSrc) return;
     setDisplayedSrc(incomingSrc);
     setIncomingSrc(null);
