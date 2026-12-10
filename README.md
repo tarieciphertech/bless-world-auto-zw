@@ -27,3 +27,5 @@ npm run dev
 - TypeScript
 - React
 - Tailwind CSS
+
+Vehicle showcase interactions: responsive scroll reveals, desktop hover depth, and touch-activated effects for phones and tablets. Honors reduced-motion preferences.
