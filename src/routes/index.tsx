@@ -46,17 +46,49 @@ export function Index() {
   const [activeSection, setActiveSection] = useState("home");
   const [activeVehicle, setActiveVehicle] = useState<string | null>(null);
   const [galleryIndex, setGalleryIndex] = useState<Record<string, number>>({});
+  const [visibleVehicles, setVisibleVehicles] = useState<string[]>([]);
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches) return;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      setGalleryIndex(current => Object.fromEntries(
-        vehicles.map(vehicle => [vehicle.name, ((current[vehicle.name] ?? 0) + 1) % vehicle.images.length])
-      ));
-    }, 4500);
-    return () => window.clearInterval(timer);
+    const cards = document.querySelectorAll<HTMLElement>(".vehicle-card");
+    const galleryObserver = new IntersectionObserver(entries => {
+      setVisibleVehicles(current => {
+        const next = new Set(current);
+        entries.forEach(entry => {
+          const name = entry.target.querySelector("h3")?.textContent;
+          if (!name) return;
+          if (entry.isIntersecting) next.add(name);
+          else next.delete(name);
+        });
+        return [...next];
+      });
+    }, { rootMargin: "180px 0px", threshold: 0.01 });
+    cards.forEach(card => galleryObserver.observe(card));
+    return () => galleryObserver.disconnect();
   }, []);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || visibleVehicles.length === 0) return;
+      setGalleryIndex(current => {
+        const next = { ...current };
+        visibleVehicles.forEach(name => {
+          const vehicle = vehicles.find(item => item.name === name);
+          if (vehicle) next[name] = ((current[name] ?? 0) + 1) % vehicle.images.length;
+        });
+        return next;
+      });
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [visibleVehicles]);
+  useEffect(() => {
+    visibleVehicles.forEach(name => {
+      const vehicle = vehicles.find(item => item.name === name);
+      if (!vehicle || vehicle.images.length < 2) return;
+      const nextIndex = ((galleryIndex[name] ?? 0) + 1) % vehicle.images.length;
+      const image = new Image();
+      image.decoding = "async";
+      image.src = vehicle.images[nextIndex];
+    });
+  }, [visibleVehicles, galleryIndex]);
   const [formStatus, setFormStatus] = useState("");
   const [formError, setFormError] = useState("");
   useEffect(() => {
@@ -107,7 +139,7 @@ export function Index() {
       <div className="intro-strip"><div className="page-width intro-strip-inner"><span>Different journeys.<br /><strong>One place to start.</strong></span><a href="#services"><CarFront/><span>Looking to <b>buy?</b></span><ArrowUpRight size={18}/></a><a href="#sell-trade"><Tag/><span>Ready to <b>sell?</b></span><ArrowUpRight size={18}/></a><a href="#sell-trade"><Repeat2/><span>Time to <b>trade?</b></span><ArrowUpRight size={18}/></a></div></div>
       <section className="section vehicles-section page-width" id="vehicles"><div className="section-heading"><div><div className="eyebrow dark-eyebrow"><span/> THE NEXT DRIVE COLLECTION</div><h2>A taste of what's possible.</h2></div><a className="text-link" href={whatsapp} target="_blank" rel="noopener noreferrer">Ask about current vehicles <ArrowUpRight size={17}/></a></div><p className="section-intro">From everyday drives to something a little more adventurous. What will your next chapter look like?</p>
         <div className="sample-notice"><span className="small-demo-label">DEMO COLLECTION</span><span>These are sample vehicles, not actual inventory. Images are illustrative; availability and prices are not confirmed.</span></div>
-        <div className="vehicle-stack">{vehicles.map((vehicle, index) => { const currentImage = galleryIndex[vehicle.name] ?? 0; return <article className={`vehicle-card${activeVehicle === vehicle.name ? " is-active" : ""}`} key={vehicle.name} style={{ zIndex: index + 1 }}><div className="vehicle-image-wrap"><img src={vehicle.images[currentImage]} alt={`Illustrative ${vehicle.name} — sample gallery photo ${currentImage + 1} of ${vehicle.images.length}`} width={1536} height={1024} loading="lazy"/><span className="vehicle-badge">SAMPLE VEHICLE</span><span className="vehicle-type">{vehicle.type}</span><button className="gallery-arrow gallery-prev" type="button" aria-label={`Previous ${vehicle.name} photo`} onClick={() => setGalleryIndex(state => ({ ...state, [vehicle.name]: (currentImage + vehicle.images.length - 1) % vehicle.images.length }))}><ChevronLeft size={20}/></button><button className="gallery-arrow gallery-next" type="button" aria-label={`Next ${vehicle.name} photo`} onClick={() => setGalleryIndex(state => ({ ...state, [vehicle.name]: (currentImage + 1) % vehicle.images.length }))}><ChevronRight size={20}/></button><div className="gallery-count">{currentImage + 1} / {vehicle.images.length}</div><button className="vehicle-touch-trigger" type="button" aria-expanded={activeVehicle === vehicle.name} aria-label={`${activeVehicle === vehicle.name ? "Collapse" : "Explore"} ${vehicle.name} presentation`} onClick={() => setActiveVehicle(activeVehicle === vehicle.name ? null : vehicle.name)}><span>{activeVehicle === vehicle.name ? "Close details" : "Tap to explore"}</span><ArrowUpRight size={15}/></button></div><div className="vehicle-details"><span className="card-kicker">EXPLORE THE POSSIBILITIES</span><h3>{vehicle.name}</h3><p>{vehicle.description}</p><div className="gallery-dots" aria-label={`Photo selection for ${vehicle.name}`}>{vehicle.images.map((_, photoIndex) => <button key={photoIndex} type="button" className={photoIndex === currentImage ? "active" : ""} aria-label={`Show photo ${photoIndex + 1}`} aria-pressed={photoIndex === currentImage} onClick={() => setGalleryIndex(state => ({ ...state, [vehicle.name]: photoIndex }))}/>)}</div><div className="vehicle-card-bottom"><span>Demo listing · Not for sale</span><a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`Ask about ${vehicle.name}`}><ArrowUpRight size={21}/></a></div></div></article>; })}</div>
+        <div className="vehicle-stack">{vehicles.map((vehicle, index) => { const currentImage = galleryIndex[vehicle.name] ?? 0; return <article className={`vehicle-card${activeVehicle === vehicle.name ? " is-active" : ""}`} key={vehicle.name} style={{ zIndex: index + 1 }}><div className="vehicle-image-wrap"><img src={vehicle.images[currentImage]} alt={`Illustrative ${vehicle.name} — sample gallery photo ${currentImage + 1} of ${vehicle.images.length}`} width={1536} height={1024} loading="lazy" decoding="async" fetchPriority={index === 0 ? "high" : "low"}/><span className="vehicle-badge">SAMPLE VEHICLE</span><span className="vehicle-type">{vehicle.type}</span><button className="gallery-arrow gallery-prev" type="button" aria-label={`Previous ${vehicle.name} photo`} onClick={() => setGalleryIndex(state => ({ ...state, [vehicle.name]: (currentImage + vehicle.images.length - 1) % vehicle.images.length }))}><ChevronLeft size={20}/></button><button className="gallery-arrow gallery-next" type="button" aria-label={`Next ${vehicle.name} photo`} onClick={() => setGalleryIndex(state => ({ ...state, [vehicle.name]: (currentImage + 1) % vehicle.images.length }))}><ChevronRight size={20}/></button><div className="gallery-count">{currentImage + 1} / {vehicle.images.length}</div><button className="vehicle-touch-trigger" type="button" aria-expanded={activeVehicle === vehicle.name} aria-label={`${activeVehicle === vehicle.name ? "Collapse" : "Explore"} ${vehicle.name} presentation`} onClick={() => setActiveVehicle(activeVehicle === vehicle.name ? null : vehicle.name)}><span>{activeVehicle === vehicle.name ? "Close details" : "Tap to explore"}</span><ArrowUpRight size={15}/></button></div><div className="vehicle-details"><span className="card-kicker">EXPLORE THE POSSIBILITIES</span><h3>{vehicle.name}</h3><p>{vehicle.description}</p><div className="gallery-dots" aria-label={`Photo selection for ${vehicle.name}`}>{vehicle.images.map((_, photoIndex) => <button key={photoIndex} type="button" className={photoIndex === currentImage ? "active" : ""} aria-label={`Show photo ${photoIndex + 1}`} aria-pressed={photoIndex === currentImage} onClick={() => setGalleryIndex(state => ({ ...state, [vehicle.name]: photoIndex }))}/>)}</div><div className="vehicle-card-bottom"><span>Demo listing · Not for sale</span><a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`Ask about ${vehicle.name}`}><ArrowUpRight size={21}/></a></div></div></article>; })}</div>
         <div className="collection-footer"><span>Have a particular vehicle in mind?</span><a href={whatsapp} target="_blank" rel="noopener noreferrer">Let's start a conversation <ArrowRight size={16}/></a></div>
       </section>
       <section className="services-section" id="services"><div className="page-width section"><div className="section-heading"><div><div className="eyebrow"><span/> MORE THAN THE NEXT CAR</div><h2>Whatever your next move.</h2></div><p>Buying, selling or starting fresh.<br/>Let's explore your options together.</p></div><div className="service-grid">{[
