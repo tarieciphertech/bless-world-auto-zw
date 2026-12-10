@@ -1,0 +1,110 @@
+name: Download Vehicle Images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: download-vehicle-images-main
+  cancel-in-progress: false
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+          cache: pip
+
+      - name: Install image dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install requests Pillow
+
+      - name: Download and optimize vehicle images
+        shell: bash
+        run: |
+          set -o pipefail
+          python scripts/download_vehicle_images.py 2>&1 | tee vehicle-image-download.log
+          grep -E "Download summary:|^OK |^FAIL " vehicle-image-download.log || true
+
+      - name: Verify WebP assets
+        id: verify
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import os
+          import sys
+
+          folder = Path("public/images/vehicles")
+          files = sorted(folder.glob("*.webp"))
+          valid = []
+          invalid = []
+
+          for path in files:
+              try:
+                  with Image.open(path) as image:
+                      image.verify()
+                  with Image.open(path) as image:
+                      if image.format != "WEBP":
+                          raise ValueError(f"unexpected format: {image.format}")
+                      if image.width > 1800 or image.height > 1200:
+                          raise ValueError(f"dimensions exceed limit: {image.size}")
+                  valid.append(path)
+                  print(f"VALID: {path}")
+              except Exception as exc:
+                  invalid.append((path, str(exc)))
+                  print(f"INVALID: {path}: {exc}")
+
+          print(f"Valid WebP files: {len(valid)}")
+          print(f"Invalid WebP files: {len(invalid)}")
+          print(f"Total WebP files found: {len(files)}")
+
+          if invalid or not valid:
+              sys.exit("Image verification failed or no valid WebP images were downloaded.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"valid_count={len(valid)}\n")
+          PY
+
+      - name: Commit downloaded images and credits
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/images/vehicles/
+          if git diff --cached --quiet; then
+            echo "No new image or credits changes to commit."
+          else
+            git commit -m "Add optimized local vehicle images"
+            git push origin HEAD:main
+          fi
+
+      - name: Publish download summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Vehicle image download"
+            if [ -f vehicle-image-download.log ]; then
+              grep -E "Download summary:|^OK |^FAIL " vehicle-image-download.log || true
+            else
+              echo "The downloader did not produce a log."
+            fi
+            echo ""
+            echo "Verified WebP files: ${{ steps.verify.outputs.valid_count || '0' }}"
+          } >> "$GITHUB_STEP_SUMMARY"
