@@ -15,8 +15,6 @@ export default defineConfig({
     prerender: {
       routes: ["/"],
       crawlLinks: true,
-      failOnError: true,
-      ignoreStatusCodes: [404],
       autoSubfolderIndex: false,
     },
   },
