@@ -257,11 +257,17 @@ h2 { font: 600 45px/1.1 var(--font-display); letter-spacing: -.4px; margin: 13px
 .sample-notice { display: flex; align-items: center; gap: 14px; background: var(--secondary); border: 1px solid var(--border); border-radius: 3px; padding: 13px 16px; font-size: 10px; color: var(--muted-foreground); margin-bottom: 24px; line-height: 1.6; }
 .small-demo-label { color: var(--primary); font-size: 8px; letter-spacing: 1px; font-weight: 700; white-space: nowrap; background: var(--accent); padding: 5px 7px; border-radius: 2px; }
 .vehicle-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 23px; }
-.vehicle-card { background: var(--card); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; transition: transform .3s, box-shadow .3s; }
-.vehicle-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-card); }
+.vehicle-card { background: var(--card); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; opacity: 0; transform: translateY(24px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.75,.25,1), border-color .35s, box-shadow .35s; }
+.vehicle-card.is-visible { opacity: 1; transform: translateY(0); }
+.vehicle-card:hover, .vehicle-card.is-active { border-color: color-mix(in oklch,var(--primary) 58%,var(--border)); box-shadow: 0 14px 38px color-mix(in oklch,var(--primary) 13%,transparent), var(--shadow-card); }
+@media (hover: hover) and (pointer: fine) { .vehicle-card:hover { transform: translateY(-6px); } }
 .vehicle-image-wrap { position: relative; background: var(--secondary); aspect-ratio: 1.62; overflow: hidden; }
 .vehicle-image-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
-.vehicle-card:hover img { transform: scale(1.04); }
+.vehicle-card:hover img, .vehicle-card.is-active img { transform: scale(1.075); }
+.vehicle-image-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(135deg, color-mix(in oklch,var(--primary) 22%,transparent), transparent 48%, color-mix(in oklch,var(--ink) 22%,transparent)); transition: opacity .4s ease; }
+.vehicle-card:hover .vehicle-image-wrap::after, .vehicle-card.is-active .vehicle-image-wrap::after { opacity: 1; }
+.vehicle-touch-trigger { display: none; position: absolute; z-index: 2; right: 12px; bottom: 12px; align-items: center; gap: 7px; border: 1px solid color-mix(in oklch,var(--on-dark) 50%,transparent); border-radius: 999px; padding: 9px 12px; background: color-mix(in oklch,var(--ink) 86%,transparent); color: var(--on-dark); font-size: 10px; font-weight: 650; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.vehicle-touch-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .vehicle-badge { position: absolute; top: 14px; left: 14px; font-size: 7px; font-weight: 650; letter-spacing: .8px; background: var(--ink); color: var(--on-dark); padding: 6px 8px; border-radius: 2px; }
 .vehicle-type { position: absolute; bottom: 12px; left: 14px; background: var(--background); color: var(--foreground); padding: 5px 9px; border-radius: 2px; font-size: 9px; font-weight: 600; }
 .vehicle-details { padding: 22px 21px 0; }
@@ -424,6 +430,12 @@ h2 { font: 600 45px/1.1 var(--font-display); letter-spacing: -.4px; margin: 13px
   .sample-notice { align-items: flex-start; flex-direction: column; gap: 8px; font-size: 10px; }
   .vehicle-grid, .service-grid, .why-grid { grid-template-columns: 1fr; gap: 20px; }
   .vehicle-image-wrap { aspect-ratio: 1.6; }
+  .vehicle-card { opacity: 0; transform: translateY(20px) scale(.985); }
+  .vehicle-card.is-visible { transform: translateY(0) scale(1); }
+  .vehicle-card.is-active { transform: translateY(-2px) scale(1.008); }
+  .vehicle-card.is-active .vehicle-image-wrap img { transform: scale(1.09); }
+  .vehicle-touch-trigger { display: inline-flex; min-height: 40px; }
+  .vehicle-card:active { border-color: var(--primary); }
   .vehicle-details h3 { font-size: 28px; }
   .vehicle-details > p { font-size: 12px; }
   .vehicle-card-bottom { font-size: 10px; }
@@ -472,4 +484,4 @@ h2 { font: 600 45px/1.1 var(--font-display); letter-spacing: -.4px; margin: 13px
   .footer-bottom { flex-direction: column; gap: 13px; font-size: 9px; padding-bottom: 30px; }
   .floating-whatsapp { width: 48px; height: 48px; right: 16px; bottom: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } .vehicle-card { opacity: 1 !important; transform: none !important; } }
